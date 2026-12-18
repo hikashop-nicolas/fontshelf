@@ -31,7 +31,7 @@ export function getFontState(): FontState {
     installedFull: s.installedFull,
     added: mergeNames([...s.added.values()]),
     loaded: loadedFamilies(),
-    base: BASE_FONTS.filter((f) => canDraw(f)),
+    get base() { return BASE_FONTS.filter((f) => canDraw(f)); }, // probes: only when read
     remoteEnabled: isRemoteEnabled(),
     consent: hasConsent(),
   };

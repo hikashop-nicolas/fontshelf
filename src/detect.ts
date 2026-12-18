@@ -108,6 +108,22 @@ export function canDraw(name: string, measure: Measure | null = canvasMeasure())
   return fontPresent(name, measure, sessionCache);
 }
 
+/** canDraw's answer when known without a probe; undefined when it would need one. */
+export function canDrawKnown(name: string): boolean | undefined {
+  if (faceFamilies().has(name.toLowerCase())) return true;
+  if (!canvasMeasure()) return true;
+  return sessionCache.get(name.toLowerCase());
+}
+
+/** Probe names for canDraw in slices that yield to the page. */
+export async function warmCanDraw(names: readonly string[]): Promise<void> {
+  const measure = canvasMeasure();
+  if (!measure) return;
+  // Start after the next paint: the first canvas probe alone can take a frame or more.
+  await new Promise<void>((ok) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(() => setTimeout(ok, 0)) : setTimeout(ok, 0)));
+  await detectFontsAsync(names, measure, sessionCache);
+}
+
 /** Probe a candidate list (cached for the session). */
 let localDetect: Promise<string[]> | null = null;
 export function detectInstalled(candidates: readonly string[], measure: Measure | null = canvasMeasure()): Promise<string[]> {

@@ -2,7 +2,7 @@
 // "In this document" / "Fonts" / "More fonts". The last group holds action entries
 // ("Show my fonts", "Load a font file", "Get more fonts") that run and then restore the previous choice.
 import { BASE_FONTS } from "../catalog.js";
-import { canDraw, buildFontGroups } from "../detect.js";
+import { canDrawKnown, warmCanDraw, buildFontGroups } from "../detect.js";
 import { addDocumentFonts, getFontState, isAdded, onFontsChange, restoreFonts, showInstalledFonts } from "../registry.js";
 import { setRemoteEnabled } from "../shared.js";
 import { fontT } from "../strings.js";
@@ -76,6 +76,7 @@ export function createFontSelect(opts: FontSelectOptions): FontSelect {
   let unregister = addDocumentFonts(docFonts);
   let all: string[] = [];
   let disposed = false;
+  let warming: Promise<void> | null = null;
 
   const select = document.createElement("select");
   select.title = fontT("font");
@@ -85,7 +86,21 @@ export function createFontSelect(opts: FontSelectOptions): FontSelect {
     const keep = select.value;
     setLang(select);
     const st = getFontState();
-    const groups = buildFontGroups({ docFonts, base, extra: [...st.installed, ...st.added], canDraw: (n) => isAdded(n) || canDraw(n) });
+    // Unprobed fonts show for now; probing them yields to the page, then the list re-renders.
+    const unknown: string[] = [];
+    const drawable = (n: string): boolean => {
+      if (isAdded(n)) return true;
+      const known = canDrawKnown(n);
+      if (known === undefined) unknown.push(n);
+      return known ?? true;
+    };
+    const groups = buildFontGroups({ docFonts, base, extra: [...st.installed, ...st.added], canDraw: drawable });
+    if (unknown.length && !warming) {
+      warming = warmCanDraw(unknown).then(() => {
+        warming = null;
+        if (!disposed) render();
+      });
+    }
     all = [...groups.doc.map((d) => d.name), ...groups.fonts];
     const head = opt(fontT("font"), "");
     head.disabled = true;

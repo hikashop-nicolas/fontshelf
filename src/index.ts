@@ -3,7 +3,7 @@ export { BASE_FONTS, LOCAL_CANDIDATES, WEB_FONTS, GROUP_SAMPLE, findWebFont } fr
 export type { WebFont, WebFontGroup } from "./catalog.js";
 
 export {
-  PROBE_TEXT, cssFamily, fontPresent, detectFonts, detectFontsAsync, canvasMeasure, faceFamilies, canDraw,
+  PROBE_TEXT, cssFamily, fontPresent, detectFonts, detectFontsAsync, canvasMeasure, faceFamilies, canDraw, canDrawKnown, warmCanDraw,
   detectInstalled, hasLocalFontAccess, localFontsPermission, queryLocalFonts, queryLocalFamilies, mergeNames,
   buildFontGroups,
 } from "./detect.js";
