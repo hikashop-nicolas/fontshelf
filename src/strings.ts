@@ -21,6 +21,7 @@ import sk from "./locales/sk.js";
 import bg from "./locales/bg.js";
 import sr from "./locales/sr.js";
 import hr from "./locales/hr.js";
+import hu from "./locales/hu.js";
 import he from "./locales/he.js";
 import ar from "./locales/ar.js";
 import fa from "./locales/fa.js";
@@ -40,7 +41,7 @@ export type FontStrings = Record<FontStringKey, string>;
 export type FontStringResolver = (key: FontStringKey, params?: Record<string, string | number>) => string | undefined;
 
 const LOCALES: Record<string, Partial<FontStrings>> = {
-  en, fr, de, es, pt, ru, ja, zh, it, pl, ko, tr, nl, sv, nb, da, uk, cs, sk, bg, sr, hr, he, ar, fa, "zh-TW": zhTW,
+  en, fr, de, es, pt, ru, ja, zh, it, pl, ko, tr, nl, sv, nb, da, uk, cs, sk, bg, sr, hr, hu, he, ar, fa, "zh-TW": zhTW,
 };
 
 let active: Partial<FontStrings> = en;
