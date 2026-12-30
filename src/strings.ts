@@ -1,31 +1,6 @@
-// UI strings in 12 languages, with a host override: a partial dictionary or a resolver function.
+// UI strings, with a host override: a partial dictionary or a resolver function. English is always
+// there; every other language is a file of its own, loaded when setFontLocale chooses it.
 import en from "./locales/en.js";
-import fr from "./locales/fr.js";
-import de from "./locales/de.js";
-import es from "./locales/es.js";
-import pt from "./locales/pt.js";
-import ru from "./locales/ru.js";
-import ja from "./locales/ja.js";
-import zh from "./locales/zh.js";
-import it from "./locales/it.js";
-import pl from "./locales/pl.js";
-import ko from "./locales/ko.js";
-import tr from "./locales/tr.js";
-import nl from "./locales/nl.js";
-import sv from "./locales/sv.js";
-import nb from "./locales/nb.js";
-import da from "./locales/da.js";
-import uk from "./locales/uk.js";
-import cs from "./locales/cs.js";
-import sk from "./locales/sk.js";
-import bg from "./locales/bg.js";
-import sr from "./locales/sr.js";
-import hr from "./locales/hr.js";
-import hu from "./locales/hu.js";
-import he from "./locales/he.js";
-import ar from "./locales/ar.js";
-import fa from "./locales/fa.js";
-import zhTW from "./locales/zh-TW.js";
 import type { WebFontGroup } from "./catalog.js";
 
 export type FontStringKey =
@@ -40,17 +15,48 @@ export type FontStrings = Record<FontStringKey, string>;
 /** Returns a string for a key, or undefined to fall through to the built-in one. */
 export type FontStringResolver = (key: FontStringKey, params?: Record<string, string | number>) => string | undefined;
 
-const LOCALES: Record<string, Partial<FontStrings>> = {
-  en, fr, de, es, pt, ru, ja, zh, it, pl, ko, tr, nl, sv, nb, da, uk, cs, sk, bg, sr, hr, hu, he, ar, fa, "zh-TW": zhTW,
+const LOADERS: Record<string, () => Promise<{ default: Partial<FontStrings> }>> = {
+  fr: () => import("./locales/fr.js"),
+  ja: () => import("./locales/ja.js"),
+  es: () => import("./locales/es.js"),
+  de: () => import("./locales/de.js"),
+  pt: () => import("./locales/pt.js"),
+  ru: () => import("./locales/ru.js"),
+  zh: () => import("./locales/zh.js"),
+  it: () => import("./locales/it.js"),
+  pl: () => import("./locales/pl.js"),
+  ko: () => import("./locales/ko.js"),
+  tr: () => import("./locales/tr.js"),
+  nl: () => import("./locales/nl.js"),
+  sv: () => import("./locales/sv.js"),
+  nb: () => import("./locales/nb.js"),
+  da: () => import("./locales/da.js"),
+  uk: () => import("./locales/uk.js"),
+  cs: () => import("./locales/cs.js"),
+  sk: () => import("./locales/sk.js"),
+  bg: () => import("./locales/bg.js"),
+  sr: () => import("./locales/sr.js"),
+  hr: () => import("./locales/hr.js"),
+  hu: () => import("./locales/hu.js"),
+  ro: () => import("./locales/ro.js"),
+  el: () => import("./locales/el.js"),
+  fi: () => import("./locales/fi.js"),
+  vi: () => import("./locales/vi.js"),
+  id: () => import("./locales/id.js"),
+  he: () => import("./locales/he.js"),
+  ar: () => import("./locales/ar.js"),
+  fa: () => import("./locales/fa.js"),
+  "zh-TW": () => import("./locales/zh-TW.js"),
 };
 
+const loaded: Record<string, Partial<FontStrings>> = { en };
 let active: Partial<FontStrings> = en;
 let activeCode = "en";
 let chosen = false;
 let override: Partial<FontStrings> | FontStringResolver | null = null;
 
 /** The built-in locale codes. */
-export const fontLocales = (): string[] => Object.keys(LOCALES);
+export const fontLocales = (): string[] => ["en", ...Object.keys(LOADERS)];
 
 /** The built-in locale for a BCP 47 tag ("pt-BR" is "pt", "zh-HK" is "zh-TW"), or "en". */
 function localeOf(code: string): string {
@@ -59,14 +65,26 @@ function localeOf(code: string): string {
   if (base === "zh") return parts.some((p) => ["tw", "hk", "mo", "hant"].includes(p)) ? "zh-TW" : "zh";
   if (base === "no" || base === "nn") return "nb";
   if (base === "iw") return "he";
-  return LOCALES[base] ? base : "en";
+  if (base === "in") return "id";
+  return LOADERS[base] ? base : "en";
 }
 
-/** Pick a built-in locale ("fr", "pt-BR", ...); unknown codes fall back to English. Default "en". */
-export function setFontLocale(code: string): void {
-  activeCode = localeOf(code);
-  active = LOCALES[activeCode]!;
+/**
+ * Pick a built-in locale ("fr", "pt-BR", ...); unknown codes and failed loads give English, the
+ * default. Await it before showing a picker: the language loads on first use.
+ */
+export async function setFontLocale(code: string): Promise<void> {
+  const want = (activeCode = localeOf(code));
   chosen = true;
+  let dict = loaded[want];
+  if (!dict) {
+    try {
+      dict = loaded[want] = (await LOADERS[want]!()).default;
+    } catch {
+      dict = en;
+    }
+  }
+  if (activeCode === want) active = dict; // unless another switch came in meanwhile
 }
 
 export const getFontLocale = (): string => activeCode;

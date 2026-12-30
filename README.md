@@ -279,13 +279,16 @@ opener. Theme with CSS variables on the container or any ancestor:
 
 ### Strings
 
-English, French, German, Spanish, Portuguese, Russian, Japanese, Simplified Chinese,
-Italian, Polish, Korean and Turkish are built in. English is the default. Once `setFontLocale` has been
+English, French, German, Spanish, Portuguese, Russian, Japanese, Simplified and Traditional Chinese,
+Italian, Polish, Korean, Turkish, Dutch, Swedish, Norwegian Bokmål, Danish, Ukrainian, Czech, Slovak,
+Bulgarian, Serbian, Croatian, Hungarian, Romanian, Greek, Finnish, Vietnamese, Indonesian, Hebrew,
+Arabic and Persian are built in. English is the default; the others load on demand, so await
+`setFontLocale` before showing a picker. Once `setFontLocale` has been
 called, the dialogs, toast and picker carry that `lang`, so CJK glyphs and Turkish casing
 follow it; Korean also gets installed Hangul fonts ahead of the fallback, nothing downloaded.
 
 ```ts
-setFontLocale("fr");             // or "pt-BR" -> pt; unknown -> en
+await setFontLocale("fr");       // or "pt-BR" -> pt; unknown -> en
 getFontLocale(); fontLocales();
 setFontStrings({ fontsFound: "{n} extra fonts" });              // partial override
 setFontStrings((key, params) => myT(`fonts.${key}`, params));   // or a resolver; undefined falls through

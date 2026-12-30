@@ -173,7 +173,7 @@ describe("picker", () => {
     const notify = vi.fn();
     expect(await requestFontFile({ file: new File(["not a font"], "readme.ttf"), notify })).toBeNull();
     expect(notify).toHaveBeenCalledWith("Could not read readme.ttf as a font.");
-    setFontLocale("fr");
+    await setFontLocale("fr");
     const big = new File(["x"], "huge.ttf");
     Object.defineProperty(big, "size", { value: MAX_FONT_FILE_BYTES + 1 });
     expect(await requestFontFile({ file: big, notify })).toBeNull();

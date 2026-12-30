@@ -73,8 +73,8 @@ describe("strings", () => {
       expect(dict.fontsConsent).toMatch(/IP/);
     }
   });
-  it("switches locale and lets the host override", () => {
-    setFontLocale("fr-CA");
+  it("switches locale and lets the host override", async () => {
+    await setFontLocale("fr-CA");
     expect(getFontLocale()).toBe("fr");
     expect(fontT("fontsFound", { n: 3 })).toBe("3 polices de plus disponibles");
     setFontStrings({ fontsFound: "{n} extra" });
@@ -82,7 +82,7 @@ describe("strings", () => {
     setFontStrings((k) => (k === "font" ? "Typeface" : undefined));
     expect(fontT("font")).toBe("Typeface");
     expect(fontT("cancel")).toBe("Annuler");
-    setFontLocale("xx");
+    await setFontLocale("xx");
     expect(getFontLocale()).toBe("en");
   });
 });
@@ -120,7 +120,7 @@ describe("dialogs", () => {
     expect(hasConsent()).toBe(false);
   });
   it("tags its UI with the locale and gives Korean a Hangul font stack", async () => {
-    setFontLocale("ko-KR");
+    await setFontLocale("ko-KR");
     const p = openConsentDialog();
     const overlay = document.querySelector<HTMLElement>(".fontshelf-overlay")!;
     expect(overlay.lang).toBe("ko");
@@ -130,7 +130,7 @@ describe("dialogs", () => {
     expect(css).not.toMatch(/@import|url\(/);
     (overlay.querySelector(".fontshelf-button:not(.fontshelf-primary)") as HTMLButtonElement).click();
     await p;
-    setFontLocale("tr");
+    await setFontLocale("tr");
     const sel = createFontSelect({ apply: () => {} });
     expect(sel.select.lang).toBe("tr");
     sel.teardown();
