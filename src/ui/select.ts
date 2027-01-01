@@ -22,6 +22,8 @@ export interface FontSelectOptions {
   remote?: RemoteOption;
   /** Always-offered fonts, kept when drawable. Default BASE_FONTS. */
   base?: readonly string[];
+  /** Label of a first entry that goes back to the host's own font: apply(""). Default none. */
+  none?: string;
   /** Hosts the dialogs and the toast. Default document.body. */
   container?: HTMLElement;
   /** Extra class for the dialog panels. */
@@ -102,8 +104,8 @@ export function createFontSelect(opts: FontSelectOptions): FontSelect {
       });
     }
     all = [...groups.doc.map((d) => d.name), ...groups.fonts];
-    const head = opt(fontT("font"), "");
-    head.disabled = true;
+    const head = opt(opts.none ?? fontT("font"), "");
+    head.disabled = opts.none === undefined;
     const parts: (HTMLOptionElement | HTMLOptGroupElement)[] = [head];
     const group = (label: string, list: HTMLOptionElement[]): void => {
       if (!list.length) return;
@@ -139,7 +141,7 @@ export function createFontSelect(opts: FontSelectOptions): FontSelect {
     const v = select.value;
     const fromNav = navKey;
     navKey = false;
-    if (!v) return;
+    if (!v && opts.none === undefined) return;
     if (!v.startsWith(ACTION)) {
       prev = v;
       opts.apply(v);

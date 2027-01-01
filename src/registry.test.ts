@@ -49,6 +49,22 @@ describe("registry", () => {
     expect(Array.from(two.select.options).some((o) => o.value.endsWith("local"))).toBe(false);
     expect(readFontPrefs().local).toBe(true);
   });
+  it("offers a first entry that goes back to the host's own font", () => {
+    const apply = vi.fn();
+    const p = createFontSelect({ apply, none: "Default font", docFonts: ["Calibri"] });
+    expect(p.select.options[0]!.textContent).toBe("Default font");
+    expect(p.select.options[0]!.disabled).toBe(false);
+    p.set("Calibri");
+    p.select.value = "";
+    p.select.dispatchEvent(new Event("change"));
+    expect(apply).toHaveBeenCalledWith("");
+    const plain = createFontSelect({ apply });
+    expect(plain.select.options[0]!.disabled).toBe(true);
+    plain.select.dispatchEvent(new Event("change"));
+    expect(apply).toHaveBeenCalledTimes(1);
+    p.teardown();
+    plain.teardown();
+  });
   it("keeps one consent flag, remembered", () => {
     expect(hasConsent()).toBe(false);
     setConsent(true);

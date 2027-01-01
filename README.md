@@ -233,6 +233,7 @@ const picker = createFontSelect({
   file: true,                              // "Load a font file…" (default true)
   remote: { provider: "google" },          // "Get more fonts…" (default off)
   container: editorWrap,                   // hosts the dialogs and the toast
+  none: "Default font",                    // a first entry that calls apply("") (default: none)
   apply: (family) => setFont(family),
   onAction: saveSelection,                 // before a dialog opens
   onPicked: restoreSelection,              // before a downloaded family is applied
